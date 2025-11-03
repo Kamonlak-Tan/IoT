@@ -1,0 +1,139 @@
+
+# COM3505 Lab Assessment 2
+
+<!-- Put your documentation here. 
+
+Put your code in [ProjectThing/ProjectThing.ino](ProjectThing/ProjectThing.ino).
+
+See [the rubric](rubric.mkd) for more details. -->
+
+
+The assessment is to design, build, test and document an IoT device that demonstrates the typical IoT configuration of networked microcontroller, sensors and actuators. We (Jihye and Kamonlak) have decided that the system will perform a fall detection with the use of unPhone device. 
+
+ The idea of this Personal Safety Alert Device is that it will detect falls after 10 seconds, display the message "Fall Detect" with the "CANCEL" button (the circle button in the middle of the unPhone) for false alert and the unPhone will also vibrate for 3 seconds. If the users did not press the "CANCEL" button within 1 minute the alert message will be sent to family members or hospital through LoRa.
+
+ This can be very useful for:
+ - Elderly people
+ - Workers working in dangerous or isolated environments
+
+ ## **Core Functionalities:**
+ **1. Motion Detection**
+
+ - Sensor: Built-in accelerometer
+ - Algorithm: Monitor for sudden acceleration in movement followed by stillness (which is a common falling motion).
+    
+ **2. Emergency Alert**
+
+ When fall is detected:
+- The Red LED will be visible
+- unPhone will start to vibrate
+- Countdown timer, of 60 seconds or 1 minute, will start
+    - UI will show ==a text message saying: "Fall Detect!"
+    - and a "CANCEL" button for users if it is a false alert and they are fine
+    - BUT if the countdown is over and user did not press the button, alert will be sent automatically. As it is a sign that there might be a fall and the user is unconscious.
+
+**3. Alert**
+
+The purpose of alert is that it can be used to send short messages. In this case it will send an emergency alert to family members or hospital. 
+
+
+
+## **List of Components used:**
+
+- USB cable
+- unPhone; which is an IoT development platform, that builds on a networked microcontrollers (the ESP32S3), with the additional components:
+    - a vibration motor
+    - an accelerometer
+
+
+
+## **Code Breakdown**
+Setup function -- setup() :
+- set WiFi mode to Access Point (AP)
+- the startAP() and initWebServer() functions will launch the AP and web server
+- attempt to connect to a WiFi network using `WiFi.begin()` it will do this over and over for 75 times and print the progress to Serial Monitor
+    - this is very useful for enabling IFTTT during fall detection
+
+Loop function -- loop() :
+- deals with any pending web requests
+- if fall has been detected, it will print "FALL DETECTED!!!!", screen change to yellow, take note of the time it happened and prepare to send LoRa alert
+- Condition 1: if users press "CANCEL", it will cancel the fall alert that should be sent via LoRa, and display a white screen with black text saying "Fall Cancelled"
+- Condition 2: if 60 seconds pass after the fall motion and no one has pressed the button, screen colour will change to red and it will send alert message to family members that "[Alert] Fall detected. Please check on the person immediately." through LoRa
+
+startAP() function :
+- create a WiFi hotspot name "Motion" and password is "alertpassword"
+- allow users to connect to the device directly
+
+printIPs() function :
+- print out the network information (IP address)
+
+initWebServer() function :
+- start an HTTP server on the device for connecting throught a browser and accessing web page
+
+hndlNotFound() function :
+- send message "URI Not Found" if users visit the page that isn't existed
+
+fallDetection() function:
+- based on the paper on fall detection ([Source](https://onlinelibrary.wiley.com/doi/10.1155/2014/896030)), in section 2.3 Fall-Feature Parameters, a threshold of 2.5g is mentioned. Therefore, we used the same threshold value in our code
+- detect if the device move suddenly (drop or during a fall) and stopping for a little while (lying on the ground); assuming that the person has fallen down and in an unconscious state
+- by reading the acceleration in 3 directions (X, Y, Z) and using it to calculate the magnitude with the help of the Euclidian formula: 
+
+        A = sqrt (x² + y² + z²)  --------  where: x,y,z are the acceleration
+
+- check if the acceleration magnitude exceeds a predefined threshold, indicating sudden movement, and records the current time. 
+    - the acceleration experience by Earth's gravity when a person is at rest is 1G. So, based on that number stillness is calculated. A value closer to zero is going to likely means that the person is stationary.
+- if the calculated stillness is below a threshold, it means that the person is not moving, and together with the previous sudden movement, resulting in a fall has occurred
+- otherwise, if there is no sudden movement or not enough time has passed, or the person is not still, then no fall is detected
+
+sendMessage() function:
+- send a HTTP request to IFTTT webhook when a fall is detected
+- IFTTT was used to create an Applet that triggers when a specific webhook receives a web request. It will send the message: “[Alert] Fall detected. Please check on the person immediately.” The webhook URL for this event is: ((https://maker.ifttt.com/trigger/fall_detected/with/key/d5vhQ_j78il0bI71zg_XC7)).
+    - we use this free trial during the project period, which only lasted for 1 week. Therefore, the webhook will no longer function for further testing. Anyone who wishes to use this feature should create their own Applet by subscribing to IFTTT’s Pro version if you want to send the message using the message function; if not, using sending message through emeil is free of charge. And update the `ifttt_key` in the code (see line 407) accordingly.
+
+    
+
+<img src="image/unphone2.jpg" width="30%" />
+
+## **How to Operate?**
+Turn on the unPhone, the picture below shows how it will look like once it is on.
+
+<img src="image/unphone1.jpg" width="30%" />
+
+Press the "Upload" button to upload the code to unPhone and wait for it to complete uploading. The unPhone will then create a WiFi hotspot named "Alert", put in "alertpassword" as the password and connect to that. Open Google Chrome, Microsoft Edge, Safari, etc. and enter the IP address (http://192.168.4.1). Welcome to Thing! page would appear and look something like this:
+
+<img src="image/alert3.jpg" width="30%" />
+
+Follow by a link to see lists of WiFi. For example, in our case, we connect to the WiFi called "Jihye" and put the passkey "123456789" into it.
+
+<img src="image/alert4.jpg" width="30%" />
+
+And a link to check the WiFi Status. The status will update once it is successfully connected.
+
+<img src="image/alert5.jpg" width="30%" />
+
+
+
+## **Results**
+The first video shows how to connect the laptop to the unPhone WiFi and from there connect to network called "Jihye"
+
+[Watch Video](image/iotresult1.mp4)
+
+This video is the demonstration of when there is a sudden dropping motion (kind of like falling down) and the "Cancel" button is pressed.
+
+[Watch Video](image/iotresult2.mp4)
+
+The last video is demonstrating when "the person is unconscious", no one press the "Cancel" button for 1 minute. 
+
+[Watch Video](image/iotresult3.mp4)
+
+
+
+## **Conclusion & Further Development**
+The unPhone device was able to successfully detect a fall and it contain a cancel button for a false detection. And alert message was able to be sent out to family members. The picture on the left shows the alert message being sent on the phone and on the right is on Apple Watch.
+
+<p float="left">
+  <img src="image/alert1.jpg" width="25%" />
+  <img src="image/alert6.jpg" width="25%" />
+</p>
+
+However, we were not able to implement sending the alert to the hospital. This is because we do not have the access to the WiFi at the hospital or their internet network. Therefore, we cannot directly send an alert message to them by only using LoRa itself. Although we manage to successfully implemented the function to send a message to the hospital, verifying whether the message was actually received is beyond the scope of our project. This can be something to be considered as a further development, which we will need to collaborate with a hospital.

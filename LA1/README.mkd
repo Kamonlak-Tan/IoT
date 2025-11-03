@@ -1,0 +1,94 @@
+
+# COM3505 Lab Assessment 1
+<!-- 
+Put your documentation here. 
+
+Put your code in [PrAndUpThing/PrAndUpThing.ino](PrAndUpThing/PrAndUpThing.ino).
+
+See [the rubric](rubric.mkd) for more details. -->
+
+
+The assessment is to build and document a device which gives a visual
+indication of the stages involved in provisioning and update. 
+LEDs are used to show what stage the processes are in at any point in time. Ex01, Ex03, Ex06, Ex07 and Ex10 were used to complete this assignment.
+
+## **List of Components used:**
+- Microcontroller (ESP32S3)
+- 3 LEDs (Red, Yellow, Green)
+- Breadboard & Jumper Wires
+- Resistors 
+- USB cable
+
+## **Code Breakdown**
+Setup function -- setup() :
+- Initialise the serial line
+- Retrieves the MAC address as an unique identifier
+- Sets up Wifi and a web server
+- Handles the LED status transitions for provisioning and updating
+
+Loop function -- loop() :
+- Handles pending web server requests
+
+startAP() function :
+- Sets Up an Access Point, by configuring the device as a Wi-Fi Access Point (AP)
+- It allows smartphones or laptops to connect to it directly 
+- Involves setting the SSID and password and assigning IP address
+
+printIPs() function :
+- Displays Network Details, it retrieves and prints network-related information
+
+initWebServer() function :
+- Starts an HTTP server on the device
+- Register callbacks to handle different paths
+
+handleOTAProgress() function :
+- Callback handler for tracking OTA progress
+- Displays progress as a percentage
+
+## **How to Operate?**
+
+Select the correct Board (Adafruit Feather ESP32-S3 2MB PSRAM) and Port. Then press the "Upload" button, wait for it to complete, open the Serial Monitor to check the logs. The ESP will create a Wifi hotspot named "LA1-xxxxxxxxx", put in "labpassword" as the password. On the PC or Phone, connect to that. Open Google Chrome, Microsoft Edge, Safari, etc. and enter the IP address (http://192.168.4.1). Welcome to Thing! page would appear and look something like this:
+
+![Alt text](images/iot01.jpg)
+
+Follow by a link to see lists of Wifi:
+
+![Alt text](images/iot07.jpg)
+
+And the Wifi Status:
+
+![Alt text](images/iot06.jpg)
+
+## **LED Indicators for Provisioning and Update**
+
+3 LEDs (Red, Yellow, and Green) are used to indicate the status during the provisioning and update processes. It helps to indicate the different stages clearly, making it easier to monitor the progress.
+
+**🟥 Red LED**
+
+Red LED that is connected to Pin 6 is the default light, indicating that the provisioning process in ongoing. Something like when setting up the Wi-Fi or network connection. 
+
+![Alt text](images/iot02.jpg)
+
+**🟨 Yellow LED**
+
+After the provisioning process is complete, the Red LED turned off and Yellow LED which is connected to Pin 9 lit up. This indicates that that firmware download is in progress. 
+
+![Alt text](images/iot03.jpg)
+
+**🟩 Green LED**
+
+After the update is completed, if it is successful, the Yellow LED should turned off, and the Green LED, which is connected to Pin 12, would turned on. (WE DID NOT GET THE GREEN TO WORK)
+
+## **2 Videos Demonstrating how it Works**
+
+The first video illustrates how to connect the mobile devices, tablets and laptops, by searching for the Wifi name that starts with "LA1- " and entering the Correct password that is set to "labpassword". The Red LED will be visible in this process, identifying that the device is in the "Connecting to the Wifi" phase. And going to one of the Web Browsers and type in the IP address (http://192.168.4.1), where the "Welcome to Thing!" page.
+
+[Watch Video](images/iot04.mp4)
+
+The second video shows the LEDs working when the connection is successful. The Red LED turned off and the Yellow became visible after the "Vérification de la qualité de votre connexion internet.." which translate to "Checking the quality of your internet connection.." changes to "Connecté sans internet (Connected without internet)".
+
+[Watch Video](images/iot05.mp4)
+
+## **Conclusion**  
+
+This project successfully demonstrates a provisioning and update system using the ESP32S3. The use of LEDs for visual feedback allows users to easily track the progress, even though we did not manage to get the Green LED to work as expected. Therefore, further improvement to that specific area. Overall, this project provided hands-on experience with ESP32 networking, HTTP servers, and Over-The-Air (OTA) updates.
